@@ -130,7 +130,8 @@ async function submit(){
   busy=true;let d;
   try{d=await call("/api/guess",{token,guess:cur})}catch(e){busy=false;return toast("Connection problem, try again")}
   busy=false;
-  if(!d.valid)return bad("Not in dictionary");
+  if(d.unverified)return toast("Couldn’t verify that word, try again");
+  if(!d.valid)return bad("Not in word list");
   token=d.token;if(d.answer)answer=d.answer;
   const g=cur;cur="";rows.push(g);results.push(d.res);reveal(rows.length-1,g,true,d.res,d.won);
 }

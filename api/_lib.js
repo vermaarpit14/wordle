@@ -22,22 +22,27 @@ function judge(g, a) {
   [...g].forEach((ch, i) => { if (res[i] !== "ok" && pool[ch]) { res[i] = "pr"; pool[ch]--; } });
   return res;
 }
+// 1) fast local list of ~15k valid words, 2) for anything else ask a real dictionary.
+// Returns true / false, or null when the dictionary could not be reached (never guesses "valid").
+const VALID = new Set([...require("./valid.json"), ...WORDS]);
+const memo = new Map();
 async function isWord(w) {
   if (!/^[a-z]{5}$/.test(w)) return false;
-  if (WORDS.includes(w)) return true;
+  if (VALID.has(w)) return true;
+  if (memo.has(w)) return memo.get(w);
   try {
     const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + w, { signal: AbortSignal.timeout(4000) });
-    if (r.status === 200) return true;
-    if (r.status === 404) return false;
+    if (r.status === 200) { memo.set(w, true); return true; }
+    if (r.status === 404) { memo.set(w, false); return false; }
   } catch (e) {}
-  return true; // dictionary unreachable: accept any five letters
+  return null;
 }
 async function randomWord() {
   for (let i = 0; i < 3; i++) {
     try {
       const r = await fetch("https://random-word-api.herokuapp.com/word?length=5", { signal: AbortSignal.timeout(4000) });
       const [w] = await r.json();
-      if (/^[a-z]{5}$/.test(w) && await isWord(w)) return w;
+      if (VALID.has(w)) return w;
     } catch (e) {}
   }
   return WORDS[Math.floor(Math.random() * WORDS.length)];
