@@ -1,4 +1,9 @@
-Deploy on Vercel
-1. Put this folder in a project (index.html + api/ folder) and deploy.
-2. In Vercel > Settings > Environment Variables add WORD_SECRET = any long random string (e.g. 40+ characters), then redeploy.
-Local test: npx vercel dev  (set WORD_SECRET in a .env file)
+Structure
+  public/index.html   the only thing the browser can download
+  api/                server code (answer is encrypted, guesses are checked here)
+  data/valid.json     your full word list (array of words). Never served to users.
+  data/answers.json   common words the game picks the secret word from
+  vercel.json         serves only /public, bundles /data with the API
+
+Deploy on Vercel: deploy this folder, then add env var WORD_SECRET (long random string) and redeploy.
+Local test: npx vercel dev
